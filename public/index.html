@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PinKey Swear</title>
+<meta name="description" content="Typing practice that measures how your own fingers move from key to key, for learning a new keyboard layout. Your data stays in your browser.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet" crossorigin="anonymous">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <h1>PinKey Swear</h1>
+  <nav role="tablist">
+    <button data-tab="pairs">Calibrate</button>
+    <button data-tab="seq">Sequences</button>
+    <button data-tab="practice">Practice</button>
+    <button data-tab="free">Free</button>
+    <button data-tab="stats">Stats</button>
+    <button data-tab="setup">Setup</button>
+  </nav>
+  <p class="motto">This is my last layout.</p>
+  <button id="guide-show" class="help" aria-label="How this works" title="How this works">?</button>
+</div></header>
+
+<main>
+<aside id="guide" class="guide" aria-label="How this works" hidden>
+  <h2>How this works</h2>
+  <p>This site times how your own fingers move from key to key, then uses those times to choose what you practise. It is for understanding your typing, not for racing: every number comes with how sure it is.</p>
+  <ol>
+    <li><button class="tablink" data-go="setup">Setup</button> Choose your keyboard, which finger presses which key, and your layout. Type to check that the right keys light up. With kanata or another layout, just type as usual: the site reads the characters your keyboard sends. To try a layout without changing your setup, choose to emulate it.</li>
+    <li><button class="tablink" data-go="pairs">Calibrate</button> Type two keys several times in a row. This measures each finger movement on its own. A few short rounds are enough to start.</li>
+    <li><button class="tablink" data-go="seq">Sequences</button> Short runs of 3 or 4 keys that mix both hands, closer to real typing.</li>
+    <li><button class="tablink" data-go="practice">Practice</button> Real words, repeated until you reach a target. Pick letters, or click your slowest pairs, to practise words that have them.</li>
+    <li><button class="tablink" data-go="free">Free</button> Random words to copy, and a box to type them in, or anything else. Nothing is marked wrong and nothing is timed: you just see what you pressed.</li>
+    <li><button class="tablink" data-go="stats">Stats</button> What your data shows so far, per finger and per pair.</li>
+  </ol>
+  <p class="muted">Your data stays in this browser and is never sent anywhere; export a copy from Setup now and then. Home-row mods (tap-hold) delay the keys they are on, so those keys show slower times.</p>
+  <div class="bar"><button id="guide-setup" class="go">Open setup</button><button id="guide-close">Got it</button></div>
+</aside>
+<div class="hintrow"><p id="tabhint" class="tabhint"></p>
+  <div class="goalwrap">
+    <button id="goal" class="goal" aria-expanded="false" aria-controls="goal-pop" title="Practice time today"><span class="gbar"><i id="gfill"></i></span><span id="gtxt"></span></button>
+    <div id="goal-pop" class="goalpop" hidden>
+      <label>daily goal <select id="g-goal"><option value="0">off</option><option>10</option><option selected>15</option><option>20</option><option>30</option><option>45</option><option>60</option></select> min</label>
+      <p id="g-tabs"></p>
+      <p class="muted">Counted while you type in Calibrate, Sequences, Practice and Free. A pause of 5 seconds or more counts as a break and adds nothing.</p>
+    </div>
+  </div>
+</div>
+<section id="drill">
+  <div class="dtop">
+    <a id="emu-note" class="note" href="#u-layout-h" hidden>Emulating the layout from Setup: press the keys where they are on a plain QWERTY keyboard. Turn off key remapping (such as kanata) first. <u>Change the layout</u></a>
+    <div id="kb" class="kbd" aria-label="Keyboard"><svg id="split" class="split" aria-hidden="true"></svg><svg id="arrows" aria-hidden="true"></svg></div>
+    <div id="cue" class="runonly" aria-live="polite"></div>
+    <div id="info" class="muted runonly"></div>
+    <div id="free" class="free" hidden>
+      <div class="ftime" aria-hidden="true"><i id="ftime"></i></div>
+      <div id="fwords" class="fwords" aria-live="polite"></div>
+      <textarea id="fed" class="fed" spellcheck="false" autocomplete="off" autocapitalize="off" rows="6" aria-label="Your text" placeholder="Type here"></textarea>
+      <div class="bar"><button id="fnext" class="small">New words</button><button id="fclear" class="small">Clear text</button><span class="muted">tab: new words · esc leaves the box · ctrl+z undoes</span></div>
+    </div>
+    <div class="bar runonly"><span id="progress"></span><button id="start" class="go">Start</button><button id="stop">Stop</button><span class="muted">enter starts · esc stops</span></div>
+  </div>
+  <div class="dlog runonly">
+  <details open><summary id="tries-legend"></summary><div id="wtabs" hidden></div><ol id="tries"></ol></details>
+  </div>
+  <aside class="dopts" aria-label="Settings and numbers">
+  <details id="f-opts" class="fold" open><summary>settings</summary>
+  <div class="opts" id="opts-pairs">
+    <label>set <select id="p-set"></select></label>
+    <label>pairs <select id="p-size"><option>10</option><option selected>20</option><option>30</option><option value="9999">all</option></select></label>
+    <label>times in a row <select id="p-reps"><option>4</option><option selected>5</option><option>6</option></select></label>
+    <span class="muted" id="p-pool"></span>
+  </div>
+  <div class="opts" id="opts-seq">
+    <label>keys <select id="s-len"><option value="3">3</option><option value="4">4</option><option value="34">3 and 4</option></select></label>
+    <label>sequences <select id="s-n"><option>12</option><option selected>24</option><option>36</option></select></label>
+    <label>times in a row <select id="s-reps"><option>4</option><option selected>5</option><option>6</option></select></label>
+    <label><input type="checkbox" id="s-sf"> allow same-finger steps</label>
+  </div>
+  <div class="opts" id="opts-free">
+    <label>words shown <select id="f-n"><option>1</option><option selected>3</option><option>5</option></select></label>
+    <label>new words <select id="f-every"><option value="5">every 5 s</option><option value="10" selected>every 10 s</option><option value="20">every 20 s</option><option value="0">only when I ask</option></select></label>
+  </div>
+  <div class="opts" id="opts-words">
+    <label>text <select id="w-src"><option value="w">words</option><option value="t">3-letter chunks</option><option value="q">4-letter chunks</option><option value="m">words and chunks</option></select></label>
+    <label>words from <select id="w-vocab"></select></label>
+    <div id="w-custom" class="custom" hidden>
+      <textarea id="u-vocab" spellcheck="false" rows="5" placeholder="paste a word list" aria-label="Custom words"></textarea>
+      <p class="muted">Separated by spaces, commas or new lines, most frequent first; or <code>word:count</code> to give counts. <span id="u-vcheck"></span></p>
+    </div>
+    <label>min length <select id="w-min"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+    <div class="letters">
+      <label><input type="checkbox" id="w-useletters"> only words with at least one of</label>
+      <span id="w-letters"></span>
+      <button id="w-clear" class="small">clear</button>
+      <span class="muted" id="w-pool"></span>
+    </div>
+  </div>
+  <div class="opts" id="opts-practice">
+    <label>items <select id="w-n"><option>12</option><option selected>24</option><option>48</option></select></label>
+    <label>choose <select id="w-focus"><option value="freq">by frequency</option><option value="slow">favour my slow pairs</option></select></label>
+    <label>repeat <select id="w-mode"><option value="until">until target</option><option value="fixed">fixed times</option></select></label>
+    <span id="w-until" class="group">
+      <label>target <select id="w-tgt"><option value="wpm">WPM</option><option value="model">my pair times</option></select></label>
+      <label id="w-wpmwrap"><input type="number" id="w-wpm" min="10" max="250" step="5" value="40"> wpm</label>
+      <label id="w-tolwrap">within <select id="w-tol"><option value="1.1">10%</option><option value="1.2" selected>20%</option><option value="1.3">30%</option></select></label>
+      <label>at most <select id="w-cap"><option>6</option><option selected>8</option><option>12</option></select> tries</label>
+    </span>
+    <span id="w-fixed" class="group"><label>times <select id="w-reps"><option>1</option><option selected>3</option><option>5</option></select></label></span>
+    <label><input type="checkbox" id="w-kb" checked> show keyboard</label>
+  </div>
+  </details>
+  <details id="f-live" class="fold runonly" open><summary>your numbers</summary><div id="live" class="live" aria-live="polite"></div></details>
+  </aside>
+</section>
+
+<section id="stats"></section>
+
+<section id="setup">
+  <h2>keyboard</h2>
+  <div class="opts">
+    <label>board <select id="u-board"></select></label>
+    <label>left hand <select id="u-left"><option value="std">standard</option><option value="angle">angle mod (z ring, x middle, c index)</option></select></label>
+    <label>right hand <select id="u-right"><option value="std">standard (index on j)</option><option value="wide">wide (index on k; y and h free)</option></select></label>
+    <label><input type="checkbox" id="u-qlabels" checked> show QWERTY names on keys that type something else</label>
+  </div>
+  <p class="muted">Data is kept apart for each board and finger map, because times from different finger maps can't be compared. Switching back brings the earlier data back.</p>
+  <h2 id="u-layout-h">layout</h2>
+  <div class="bar"><label>preset <select id="u-preset"></select></label><span id="u-swap" class="muted">Click a key, then another, to swap what they type.</span></div>
+  <div class="urow">
+    <div id="ukb" class="kbd" aria-label="Layout preview: pick two keys to swap them"><svg class="split" aria-hidden="true"></svg></div>
+    <div class="ucheck"><div id="ucue" aria-live="polite"></div><p class="muted">Type to check your keys; esc clears.</p></div>
+  </div>
+  <p class="muted">Three rows of what each key types, on the positions q w e r t y u i o p [ ] / a s d f g h j k l ; ' / z x c v b n m , . / in that order, separated by spaces. <code>_</code> or a word like <code>@nav</code> marks a key that types nothing. The app reads the characters your keyboard sends, so it works with kanata or an OS layout: no need to switch to QWERTY.</p>
+  <textarea id="u-layout" spellcheck="false" rows="3"></textarea>
+  <p id="u-check" class="muted"></p>
+  <label class="opts">typing <select id="u-input"><option value="char">as my keyboard sends it (kanata or an OS layout)</option><option value="emulate">emulate this layout on a plain QWERTY keyboard</option></select></label>
+  <p class="muted">Emulating lets you try a layout without changing your keyboard setup: the app reads which physical key you press and shows the character this layout puts there. Key remapping (kanata) must be off or pass keys through unchanged; the OS layout doesn't matter. Calibration drills count for every layout; words and sequences count for the layout they were typed in.</p>
+  <h2>saved data</h2>
+  <p class="muted">Your timing data and settings are saved in this browser, for this web address only. Nothing is sent anywhere. Clearing the browser's data for this site deletes them, so export a copy now and then.</p>
+  <p id="d-usage"></p>
+  <div class="bar"><button id="d-export" class="small">Export</button><button id="d-import" class="small">Import</button><input type="file" id="d-file" accept=".json,application/json" hidden>
+    <button id="d-clear" class="small">Clear timing data</button><button id="d-reset" class="small">Reset settings</button></div>
+  <div id="d-confirm" class="confirm" hidden><span id="d-ask"></span> <button id="d-yes" class="small danger"></button><button id="d-no" class="small">Cancel</button></div>
+  <p id="d-msg" class="muted" aria-live="polite"></p>
+  <p class="muted"><span id="clock"></span>: how finely this browser measures time, smaller is better. "Isolated" means the page has the headers that allow the finest timer.</p>
+</section>
+</main>
+<script defer src="app.js"></script>
+</body>
+</html>
