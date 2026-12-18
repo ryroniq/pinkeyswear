@@ -589,8 +589,8 @@
     {
       id: "ryroniq",
       name: "Ryroniq",
-      std: "z l d w f j u i o x [ ]\ns n t c g m h e a r ;\n. , b p v k y ' q /",
-      wide: "z l d w f [ j u i o x ;\ns n t c g ] m h e a r\n. , b p v / k y ' q"
+      std: "z d o f p j u i l [ ] /\ns t a c g y h e n r ;\nq ' w v b m k . x ,",
+      wide: "z d o f p [ j u i l ; /\ns t a c g ] y h e n r\nq ' w v b , m k . x"
     }
   ];
   function presetText(p, h) {
