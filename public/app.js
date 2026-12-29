@@ -587,10 +587,10 @@
     // the author's layout. The brackets go on keys without a finger: [ ] at the top right on the standard hand,
     // the middle keys (y, h positions) on the wide one.
     {
-      id: "ryroniq",
-      name: "Ryroniq",
-      std: "z d o f p j u i l [ ] /\ns t a c g y h e n r ;\nq ' w v b m k . x ,",
-      wide: "z d o f p [ j u i l ; /\ns t a c g ] y h e n r\nq ' w v b , m k . x"
+      id: "vdo-stackr",
+      name: "vdo-stackr",
+      std: "v d o f p j l u y ; [ ]\ns t a c g m n e i r '\nk q b w z h x , . /",
+      wide: "v d o f p [ j l u y ' ;\ns t a c g ] m n e i r\nk q b w z / h x , ."
     }
   ];
   function presetText(p, h) {
